@@ -420,4 +420,5 @@
   }
 
   window.Scenes = { cover, pickup, supper, matcha, night, together };
+  window.Art = { sugarPalm, floatHouse, scooter, makeScooter, spokes, heart, steam, edge }; // trang chính dùng chung bộ hình này
 })();

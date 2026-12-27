@@ -1,7 +1,7 @@
 /* Nhạc kalimba tự gảy và tiếng cọ sột soạt, tạo bằng Web Audio (không dùng file nhạc nào). */
 (function () {
   'use strict';
-  let ac, out, brushG, brushF, next = 0, step = 0, timer, muted = false, level = 0;
+  let ac, out, brushG, brushF, next = 0, step = 0, timer, muted = false, level = 0, held = false;
   const E = 60 / 88 / 2; // nốt móc đơn, nhịp 3/4
   const MEL = [74, 0, 71, 0, 67, 69, 71, 0, 0, 74, 0, 0, 76, 0, 74, 0, 71, 0, 69, 0, 0, 0, 67, 69, 71, 0, 74, 0, 79, 0, 78, 0, 74, 0, 71, 0, 72, 71, 69, 0, 66, 0, 67, 0, 0, 0, 0, 0];
   const ROOT = [[55, 62, 67], [52, 59, 67], [48, 60, 64], [50, 57, 66], [55, 62, 71], [47, 59, 66], [50, 57, 60], [55, 62, 67]];
@@ -40,7 +40,8 @@
     brush(v) { if (!ac) return; level += (v - level) * .2; brushG.gain.setTargetAtTime(level * .035, ac.currentTime, .05); brushF.frequency.setTargetAtTime(1900 + level * 1800, ac.currentTime, .08); },
     chime() { if (ac) [67, 71, 74, 79, 83, 86].forEach((m, i) => pluck(m, ac.currentTime + i * .09, .2, i / 6 - .4)); },
     bell() { if (ac) [91, 91].forEach((m, i) => pluck(m, ac.currentTime + i * .16, .11, .1)); },
+    pause() { held = true; if (ac) ac.suspend(); }, resume() { held = false; if (ac) ac.resume(); },
     mute(m) { muted = m; if (ac) out.gain.setTargetAtTime(m ? 0 : .9, ac.currentTime, .05); }
   };
-  document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+  document.addEventListener('visibilitychange', () => { if (ac) if (document.hidden) ac.suspend(); else if (!held) ac.resume(); });
 })();
